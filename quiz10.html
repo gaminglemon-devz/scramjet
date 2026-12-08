@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <title>APES Quiz 10 Vocabulary Practice</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-2xl w-full bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+        <!-- Header -->
+        <div class="bg-emerald-700 text-white p-6">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider bg-emerald-800 px-3 py-1 rounded-full">AP Environmental Science</span>
+                <span id="progress-text" class="text-sm font-medium text-emerald-100">Question 1 of 15</span>
+            </div>
+            <h1 class="text-2xl font-bold">Quiz 10 Vocabulary Recall</h1>
+            <!-- Progress Bar -->
+            <div class="w-full bg-emerald-900 rounded-full h-2 mt-4">
+                <div id="progress-bar" class="bg-emerald-300 h-2 rounded-full transition-all duration-300" style="width: 6.66%"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Container -->
+        <div id="quiz-container" class="p-6 md:p-8 fade-in">
+            <div class="mb-6">
+                <label class="block text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Definition</label>
+                <p id="definition-text" class="text-lg md:text-xl text-gray-800 font-medium leading-relaxed bg-gray-50 p-5 rounded-xl border border-gray-200">
+                    Loading definition...
+                </p>
+            </div>
+
+            <form id="answer-form" class="space-y-4">
+                <div>
+                    <label for="user-input" class="block text-sm font-semibold text-gray-700 mb-1">Type the vocabulary term:</label>
+                    <input 
+                        type="text" 
+                        id="user-input" 
+                        autocomplete="off"
+                        placeholder="Enter term here..." 
+                        class="w-full px-4 py-3 text-lg border-2 border-gray-300 rounded-xl focus:outline-none focus:border-emerald-600 transition-colors"
+                        required
+                    >
+                </div>
+
+                <div class="flex flex-wrap gap-3 pt-2">
+                    <button 
+                        type="submit" 
+                        id="submit-btn"
+                        class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors shadow-sm cursor-pointer">
+                        Check Answer
+                    </button>
+                    <button 
+                        type="button" 
+                        id="hint-btn"
+                        class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-semibold py-3 px-4 rounded-xl transition-colors cursor-pointer">
+                        Hint
+                    </button>
+                </div>
+            </form>
+
+            <!-- Hint Box -->
+            <div id="hint-box" class="hidden mt-4 p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-sm">
+                <strong>Hint:</strong> <span id="hint-text"></span>
+            </div>
+
+            <!-- Feedback Box -->
+            <div id="feedback-box" class="hidden mt-6 p-4 rounded-xl border fade-in">
+                <div class="flex items-start gap-3">
+                    <div id="feedback-icon" class="text-2xl"></div>
+                    <div class="flex-1">
+                        <h3 id="feedback-title" class="font-bold text-lg"></h3>
+                        <p id="feedback-detail" class="text-sm mt-1"></p>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end gap-2">
+                    <button 
+                        type="button" 
+                        id="override-btn"
+                        class="hidden text-xs underline text-gray-600 hover:text-gray-900 px-3 py-2 cursor-pointer">
+                        I had a minor typo — count as correct
+                    </button>
+                    <button 
+                        type="button" 
+                        id="next-btn"
+                        class="bg-gray-900 hover:bg-gray-800 text-white font-semibold py-2.5 px-6 rounded-lg transition-colors cursor-pointer">
+                        Next Question →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Container -->
+        <div id="results-container" class="hidden p-6 md:p-8 text-center fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 text-3xl font-bold mb-4">
+                <span id="final-score">0/15</span>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800 mb-2">Quiz Complete!</h2>
+            <p id="score-message" class="text-gray-600 mb-6">Great effort reviewing your APES vocabulary.</p>
+
+            <div class="text-left bg-gray-50 rounded-xl p-4 border border-gray-200 max-h-72 overflow-y-auto mb-6">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">Review Summary</h3>
+                <ul id="review-list" class="space-y-3 text-sm"></ul>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button 
+                    id="retry-missed-btn" 
+                    class="hidden bg-amber-600 hover:bg-amber-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors cursor-pointer">
+                    Practice Missed Terms Only
+                </button>
+                <button 
+                    id="restart-btn" 
+                    class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-6 rounded-xl transition-colors cursor-pointer">
+                    Restart Full Quiz (Shuffled)
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const vocabularyData = [
+            {
+                term: "Preservation",
+                accepted: ["preservation"],
+                definition: "The protection of natural resources and ecosystems from human use or interference to keep them in their untouched state.",
+                hint: "Starts with 'P' — think about keeping nature completely untouched (like John Muir's philosophy)."
+            },
+            {
+                term: "Mitigation",
+                accepted: ["mitigation"],
+                definition: "Efforts and actions taken to reduce, prevent, or offset the severity of environmental harm, pollution, or climate change impacts.",
+                hint: "Starts with 'M' — means lessening the severity or impact of something."
+            },
+            {
+                term: "Nutrient pollution",
+                accepted: ["nutrient pollution"],
+                definition: "Contamination of water bodies by excessive amounts of nutrients—primarily nitrogen and phosphorus from agricultural runoff and sewage—which leads to algal blooms and hypoxia.",
+                hint: "Two words starting with 'N' and 'P' — involves excess nitrogen and phosphorus in waterways."
+            },
+            {
+                term: "Clean Air Act 1979 (CAA)",
+                accepted: ["clean air act 1979 (caa)", "clean air act", "caa", "clean air act 1979", "clean air act (caa)"],
+                definition: "A major U.S. federal law that authorizes the EPA to regulate air emissions from stationary and mobile sources to protect public health and welfare.",
+                hint: "Abbreviated as CAA; regulates air emissions in the United States."
+            },
+            {
+                term: "Kyoto Protocol 2005",
+                accepted: ["kyoto protocol 2005", "kyoto protocol", "kyoto"],
+                definition: "An international treaty that went into effect in 2005 committing industrialized nations to reduce greenhouse gas emissions to combat global warming.",
+                hint: "Named after a city in Japan; targets greenhouse gas emissions."
+            },
+            {
+                term: "Montreal Protocol 1987",
+                accepted: ["montreal protocol 1987", "montreal protocol", "montreal"],
+                definition: "A landmark international agreement designed to protect the stratospheric ozone layer by phasing out the production and consumption of ozone-depleting substances like chlorofluorocarbons (CFCs).",
+                hint: "Named after a Canadian city; successfully phased out CFCs to save the ozone layer."
+            },
+            {
+                term: "Sulfur dioxide (SO2)",
+                accepted: ["sulfur dioxide (so2)", "sulfur dioxide", "so2", "sulphur dioxide"],
+                definition: "A toxic, colorless gas released primarily by burning fossil fuels (especially coal) at power plants; it is a major precursor to acid rain and respiratory issues.",
+                hint: "Chemical formula is SO2; comes largely from coal combustion."
+            },
+            {
+                term: "Tropospheric or Ground Level Ozone (O3)",
+                accepted: ["tropospheric or ground level ozone (o3)", "tropospheric ozone", "ground level ozone", "ground-level ozone", "tropospheric or ground level ozone", "o3", "tropospheric of ground level ozone"],
+                definition: "A harmful secondary air pollutant and major component of photochemical smog formed when nitrogen oxides (NOx) and volatile organic compounds (VOCs) react in sunlight.",
+                hint: "O3 located in the lowest layer of the atmosphere where we breathe ('good up high, bad nearby')."
+            },
+            {
+                term: "Ultrafine particles (PM0.1)",
+                accepted: ["ultrafine particles (pm0.1)", "ultrafine particles", "pm0.1", "ultrafine particles (also known as pm0.1)", "pm 0.1"],
+                definition: "Airborne particulate matter with a diameter of 0.1 micrometers or less that can penetrate deep into the lungs and enter the bloodstream, posing severe cardiovascular and respiratory risks.",
+                hint: "Abbreviated as PM0.1; extremely tiny airborne particles."
+            },
+            {
+                term: "Ultraviolet Radiation (UV)",
+                accepted: ["ultraviolet radiation (uv)", "ultraviolet radiation", "uv radiation", "uv", "ultraviolet rays"],
+                definition: "High-energy electromagnetic radiation emitted by the sun; excessive exposure damages DNA and causes skin cancer, though most is absorbed by the stratospheric ozone layer.",
+                hint: "Abbreviated as UV; high-energy rays from the sun."
+            },
+            {
+                term: "Endangered Species Act (1973)",
+                accepted: ["endangered species act (1973)", "endangered species act", "esa", "endangered species act 1973"],
+                definition: "A U.S. federal law that provides for the conservation of threatened and endangered plants and animals and protects the critical habitats in which they are found.",
+                hint: "Abbreviated as ESA; passed in 1973 to protect at-risk wildlife and habitats in the U.S."
+            },
+            {
+                term: "Convention on International Trade in Endangered Species (CITES)",
+                accepted: ["convention on international trade in endangered species (cites)", "cites", "convention on international trade in endangered species"],
+                definition: "An international agreement between governments aimed at ensuring that international trade in wild animals and plants does not threaten their survival.",
+                hint: "Abbreviated as CITES; regulates global wildlife trade across borders."
+            },
+            {
+                term: "Endangered Species",
+                accepted: ["endangered species"],
+                definition: "Any species of plant or animal that is at serious risk of extinction throughout all or a significant portion of its range.",
+                hint: "Two-word classification for organisms facing a very high risk of extinction."
+            },
+            {
+                term: "Conservation",
+                accepted: ["conservation"],
+                definition: "The responsible management, sustainable use, and protection of natural resources to prevent depletion and ensure they remain available for future generations.",
+                hint: "Starts with 'C' — focuses on sustainable management and wise use of resources (unlike strict preservation)."
+            },
+            {
+                term: "Comprehensive Environmental Response, Compensation & Liability Act 1980 (CERCLA) \"Superfund\"",
+                accepted: ["comprehensive environmental response, compensation & liability act 1980 (cercla) \"superfund\"", "cercla", "superfund", "cercla superfund", "comprehensive environmental response, compensation & liability act", "comprehensive environmental response, compensation and liability act", "cercla (superfund)"],
+                definition: "A U.S. federal law that establishes a trust fund and authority to clean up abandoned or uncontrolled hazardous waste sites and hold responsible parties financially liable.",
+                hint: "Commonly known as 'Superfund' or abbreviated as CERCLA."
+            }
+        ];
+
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let resultsHistory = [];
+        let answeredCurrent = false;
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const progressText = document.getElementById('progress-text');
+        const progressBar = document.getElementById('progress-bar');
+        const definitionText = document.getElementById('definition-text');
+        const answerForm = document.getElementById('answer-form');
+        const userInput = document.getElementById('user-input');
+        const submitBtn = document.getElementById('submit-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintBox = document.getElementById('hint-box');
+        const hintText = document.getElementById('hint-text');
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackDetail = document.getElementById('feedback-detail');
+        const overrideBtn = document.getElementById('override-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const finalScore = document.getElementById('final-score');
+        const scoreMessage = document.getElementById('score-message');
+        const reviewList = document.getElementById('review-list');
+        const retryMissedBtn = document.getElementById('retry-missed-btn');
+        const restartBtn = document.getElementById('restart-btn');
+
+        function shuffleArray(array) {
+            const copy = [...array];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function normalizeString(str) {
+            return str
+                .toLowerCase()
+                .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()"']/g, "")
+                .replace(/\s+/g, " ")
+                .trim();
+        }
+
+        function startQuiz(questionsList) {
+            activeQuestions = shuffleArray(questionsList);
+            currentIndex = 0;
+            score = 0;
+            resultsHistory = [];
+            resultsContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            answeredCurrent = false;
+            const current = activeQuestions[currentIndex];
+            const total = activeQuestions.length;
+
+            progressText.textContent = `Question ${currentIndex + 1} of ${total}`;
+            progressBar.style.width = `${((currentIndex + 1) / total) * 100}%`;
+            definitionText.textContent = current.definition;
+
+            userInput.value = '';
+            userInput.disabled = false;
+            submitBtn.disabled = false;
+            submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            
+            hintBox.classList.add('hidden');
+            feedbackBox.classList.add('hidden');
+            overrideBtn.classList.add('hidden');
+
+            userInput.focus();
+        }
+
+        function checkAnswer(e) {
+            e.preventDefault();
+            if (answeredCurrent) return;
+
+            const rawAnswer = userInput.value.trim();
+            if (!rawAnswer) return;
+
+            answeredCurrent = true;
+            userInput.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+            const current = activeQuestions[currentIndex];
+            const normalizedUser = normalizeString(rawAnswer);
+            const normalizedTargets = current.accepted.map(normalizeString);
+
+            const isCorrect = normalizedTargets.includes(normalizedUser);
+
+            if (isCorrect) {
+                score++;
+                showFeedback(true, rawAnswer, current.term);
+            } else {
+                showFeedback(false, rawAnswer, current.term);
+            }
+
+            resultsHistory.push({
+                question: current,
+                userAnswer: rawAnswer,
+                isCorrect: isCorrect
+            });
+
+            if (currentIndex === activeQuestions.length - 1) {
+                nextBtn.textContent = "See Results →";
+            } else {
+                nextBtn.textContent = "Next Question →";
+            }
+        }
+
+        function showFeedback(isCorrect, userAnswer, correctTerm) {
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-red-50', 'border-red-200');
+            feedbackTitle.classList.remove('text-emerald-800', 'text-red-800');
+            feedbackDetail.classList.remove('text-emerald-700', 'text-red-700');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200');
+                feedbackIcon.textContent = "✅";
+                feedbackTitle.textContent = "Correct!";
+                feedbackTitle.classList.add('text-emerald-800');
+                feedbackDetail.innerHTML = `Full term: <strong>${correctTerm}</strong>`;
+                feedbackDetail.classList.add('text-emerald-700');
+                overrideBtn.classList.add('hidden');
+            } else {
+                feedbackBox.classList.add('bg-red-50', 'border-red-200');
+                feedbackIcon.textContent = "❌";
+                feedbackTitle.textContent = "Not quite";
+                feedbackTitle.classList.add('text-red-800');
+                feedbackDetail.innerHTML = `You typed: <span class="font-mono bg-red-100 px-1.5 py-0.5 rounded">${escapeHtml(userAnswer)}</span><br>Correct term: <strong>${correctTerm}</strong>`;
+                feedbackDetail.classList.add('text-red-700');
+                overrideBtn.classList.remove('hidden');
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        overrideBtn.addEventListener('click', () => {
+            const lastRecord = resultsHistory[resultsHistory.length - 1];
+            if (lastRecord && !lastRecord.isCorrect) {
+                lastRecord.isCorrect = true;
+                score++;
+                showFeedback(true, lastRecord.userAnswer, lastRecord.question.term);
+            }
+        });
+
+        hintBtn.addEventListener('click', () => {
+            const current = activeQuestions[currentIndex];
+            hintText.textContent = current.hint;
+            hintBox.classList.remove('hidden');
+            userInput.focus();
+        });
+
+        answerForm.addEventListener('submit', checkAnswer);
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        // Allow pressing Enter to advance when feedback is shown
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && answeredCurrent && !resultsContainer.classList.contains('hidden') === false) {
+                // Prevent double trigger on form submit
+                if (document.activeElement !== userInput) {
+                    e.preventDefault();
+                    nextBtn.click();
+                }
+            }
+        });
+
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+
+            const total = activeQuestions.length;
+            const percentage = Math.round((score / total) * 100);
+            finalScore.textContent = `${score}/${total}`;
+
+            if (percentage === 100) {
+                scoreMessage.textContent = "Perfect score! You've mastered all Quiz 10 terms.";
+            } else if (percentage >= 80) {
+                scoreMessage.textContent = `Awesome job (${percentage}%)! You're in great shape for Quiz 10.`;
+            } else {
+                scoreMessage.textContent = `You scored ${percentage}%. Review the terms below and try again!`;
+            }
+
+            reviewList.innerHTML = '';
+            const missedQuestions = [];
+
+            resultsHistory.forEach(item => {
+                if (!item.isCorrect) {
+                    missedQuestions.push(item.question);
+                }
+                const li = document.createElement('li');
+                li.className = `p-3 rounded-lg border ${item.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-red-50/60 border-red-200'}`;
+                li.innerHTML = `
+                    <div class="flex items-center justify-between font-semibold ${item.isCorrect ? 'text-emerald-900' : 'text-red-900'}">
+                        <span>${item.isCorrect ? '✅' : '❌'} ${item.question.term}</span>
+                        ${!item.isCorrect ? `<span class="text-xs font-normal text-red-700">Your answer: "${escapeHtml(item.userAnswer)}"</span>` : ''}
+                    </div>
+                    <p class="text-xs text-gray-600 mt-1">${item.question.definition}</p>
+                `;
+                reviewList.appendChild(li);
+            });
+
+            if (missedQuestions.length > 0) {
+                retryMissedBtn.classList.remove('hidden');
+                retryMissedBtn.onclick = () => startQuiz(missedQuestions);
+            } else {
+                retryMissedBtn.classList.add('hidden');
+            }
+        }
+
+        restartBtn.addEventListener('click', () => startQuiz(vocabularyData));
+
+        // Initialize
+        startQuiz(vocabularyData);
+    </script>
+</body>
+</html>
